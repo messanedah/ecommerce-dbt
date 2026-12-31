@@ -1,0 +1,43 @@
+version: 2
+
+models:  
+  - name: stg_category
+    description: "Catégories de produits nettoyées et dédoublonnées, provenant de bronze.category. Une ligne par catégorie."
+    columns:
+      - name: cd_category
+        description: "Code de la catégorie de produit (clé métier)."
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['C001', 'C002', 'C003', 'C004']
+      - name: lib_category
+        description: "Libellé de la catégorie de produit."
+        data_tests:
+          - not_null
+
+  - name: stg_subcategory
+    description: "Sous Cctégories de produits nettoyées et dédoublonnées, provenant de bronze.sub_category. Une ligne par sous catégorie."
+    columns:
+      - name: cd_subcategory
+        description: "Code de la sous catégorie de produit (clé métier)."
+        data_tests:
+          - unique
+          - not_null
+      - name: lib_subcategory
+        description: "Libellé de la sous catégorie de produit."
+        data_tests:
+          - not_null
+      - name: cd_category
+        description: "Code de la catégorie parente."
+        data_tests:
+          - not_null  
+          - relationships:
+              arguments:
+                to: ref('stg_category')
+                field: cd_category  
+              config:
+                severity: warn
+
+          

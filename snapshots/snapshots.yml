@@ -1,0 +1,19 @@
+ snapshots:
+   - name: snap_customer
+     relation: ref('stg_customer')
+     config:
+       schema: silver
+       unique_key: customer_id
+       strategy: check
+       check_cols: [last_name, first_name, address, postal_code, cd_type_customer]
+
+   - name: snap_product
+     relation: ref('stg_product')
+     config:
+       schema: silver
+       unique_key: cd_product
+       strategy: check
+       check_cols:
+        - lib_product
+        - price_product
+        - cd_subcategory

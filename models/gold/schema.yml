@@ -1,0 +1,85 @@
+version: 2
+
+models:  
+  - name: gold_dim_customer
+    description: "Table des clients nettoyées et dédoublonnées."
+    columns:
+      - name: id_dim_customer
+        description: "Code client (cle technique)."
+        data_tests:
+          - unique
+          - not_null
+      - name: is_current_version
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: gold_fact_sale
+    description: "Table des ventes nettoyées et dédoublonnées"
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - sale_id
+              - id_dim_product
+    columns:
+      - name: id_dim_customer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_customer')
+                field: id_dim_customer
+      - name: sale_amount
+        data_tests:
+          - not_null
+      - name: id_dim_product
+        data_tests:
+          - not_null     
+          - relationships:
+              arguments:
+                to: ref('gold_dim_product')
+                field: id_dim_product
+      - name: id_dim_calendar
+        data_tests:
+          - not_null     
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar  
+
+  - name: gold_dim_product
+    description: "Table des produit nettoyées et dédoublonnées."
+    columns:
+      - name: cd_product
+        description: "Code produit (cle metier)."
+        data_tests:
+          - unique
+          - not_null
+      - name: lib_product
+        description: "Nom du produit."
+        data_tests:
+          - not_null    
+      - name: is_current_version
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false                      
+
+  - name: gold_dim_calendar
+    description: "Table calendrier nettoyee."
+    columns:
+      - name: id_dim_calendar
+        description: "Code calendrier (cle metier)."
+        data_tests:
+          - unique
+          - not_null
+      - name: dt_calendar
+        description: "Date du calendrier."
+        data_tests:
+          - unique
+          - not_null    
+                    
